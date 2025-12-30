@@ -1,0 +1,40 @@
+cargo-features = ["profile-rustflags"]
+
+[package]
+name = "prettyplease_cli"
+authors = ["sonicjhon1"]
+edition = "2024"
+repository = "https://github.com/sonicjhon1/prettyplease_cli"
+resolver = "3"
+
+[dependencies]
+prettyplease = "0.2"
+syn = { version = "2.0.111", features = ["full"] }
+rayon = "1.11"
+rootcause = "0.11"
+rootcause-backtrace = "0.11"
+tracing = { version = "0.1", features = ["log"] }
+tracing-subscriber = { version = "0.3", features = ["env-filter", "fmt"] }
+
+[profile.dev]
+opt-level = 1
+
+# Enable high optimizations for dependencies, but not for our code:
+[profile.dev.package."*"]
+opt-level = 3
+
+[profile.release]
+opt-level = 'z'
+lto = true
+strip = true
+incremental = false
+panic = "abort"
+debug = false
+
+[profile.native]
+inherits = "release"
+rustflags = ["-Ctarget-cpu=native"]
+
+[lints.clippy]
+needless_return = "allow"
+type_complexity = "allow"
